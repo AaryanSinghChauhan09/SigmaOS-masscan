@@ -1,0 +1,79 @@
+#!/usr/bin/env bash
+# sigmaos-masscan — fast port scanner wrapper for SigmaOS.
+# Thin wrapper over masscan(1) with rate limits and SigmaOS output dir.
+# Complements sigmaos-tcpdump (capture) and SigmaOS-nmap (detailed scan).
+# Inspired by masscan(1), zmap, and enterprise exposure scanners.
+#
+# Commands:
+#   sigmaos-masscan HOST              Top-1000 ports, rate-limited
+#   sigmaos-masscan HOST PORTS        Custom ports/ranges (e.g. 1-10000)
+#   sigmaos-masscan range CIDR        Scan a CIDR range
+#   sigmaos-masscan banner HOST PORT  Grab service banner after connect
+#   -h, --help                        Show this help
+#
+# Requires: masscan + sudo (raw sockets). Rate default: 1000 pps.
+# Exit code: 0 ok, 1 usage, 2 masscan missing.
+
+set -u
+PROG="sigmaos-masscan"
+MASSCAN="${SIGMAOS_MASSCAN:-masscan}"
+SUDO="${SIGMAOS_SUDO:-sudo}"
+RATE="${SIGMAOS_MASSCAN_RATE:-1000}"
+OUT_DIR="${SIGMAOS_MASSCAN_DIR:-$HOME/.local/share/sigmaos/scans}"
+
+usage() {
+    cat <<EOF
+Usage: $PROG <command> [args]
+
+  HOST [PORTS]      Scan HOST (default top ports; PORTS like 22,80,443 or 1-10000)
+  range CIDR [PORTS]  Scan a CIDR range
+  banner HOST PORT  Connect and grab banner
+  -h, --help        Show this help
+
+Rate limit: ${RATE} pps (SIGMAOS_MASSCAN_RATE). Requires sudo.
+Output XML: $OUT_DIR/
+EOF
+}
+
+have_masscan() {
+    command -v "$MASSCAN" >/dev/null 2>&1 || {
+        echo "$PROG: masscan not installed (sudo pacman -S masscan / AUR)" >&2; return 2; }
+}
+
+stamp() { date +%Y%m%d-%H%M%S; }
+
+cmd_scan() {
+    have_masscan || return 2
+    local target="${1:-}" ports="${2:-}"
+    [[ -n "$target" ]] || { echo "Usage: $PROG HOST [PORTS]" >&2; return 1; }
+    mkdir -p "$OUT_DIR"
+    local out="$OUT_DIR/scan-$(stamp).xml"
+    local pargs=(--rate "$RATE" -oG -)
+    [[ -n "$ports" ]] && pargs+=(-p "$ports")
+    echo "$PROG: scanning $target -> $out"
+    $SUDO "$MASSCAN" "${pargs[@]}" "$target" > "$out" 2>&1 || true
+    grep -E '^Discovered|open tcp' "$out" | head -30
+    echo "full output: $out"
+}
+
+cmd_range() {
+    have_masscan || return 2
+    local cidr="${1:-}" ports="${2:-}"
+    [[ -n "$cidr" ]] || { echo "Usage: $PROG range CIDR [PORTS]" >&2; return 1; }
+    cmd_scan "$cidr" "$ports"
+}
+
+cmd_banner() {
+    local host="${1:-}" port="${2:-}"
+    [[ -n "$host" && -n "$port" ]] || { echo "Usage: $PROG banner HOST PORT" >&2; return 1; }
+    timeout 5 bash -c "exec 3<>/dev/tcp/$host/$port && head -c 256 <&3" 2>/dev/null | tr -d '\0' || \
+        echo "$PROG: no banner (port closed or filtered)"
+}
+
+case "${1:-}" in
+    "") echo "Usage: $PROG HOST [PORTS] | range CIDR | banner HOST PORT" >&2; usage >&2; exit 1 ;;
+    range)  shift; cmd_range "$@" ;;
+    banner) shift; cmd_banner "$@" ;;
+    -h|--help|help) usage; exit 0 ;;
+    *)      cmd_scan "$@" ;;
+esac
