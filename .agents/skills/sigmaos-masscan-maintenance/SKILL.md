@@ -1,6 +1,6 @@
 ---
 name: sigmaos-masscan-maintenance
-description: Maintain SigmaOS-masscan (sigmaos): Fast port scanner — masscan wrapper, rate-limited, banner grab.
+description: "Maintain SigmaOS-masscan (sigmaos): Fast port scanner — masscan wrapper, rate-limited, banner grab."
 ---
 
 # SigmaOS-masscan Maintenance & Parity Skill
