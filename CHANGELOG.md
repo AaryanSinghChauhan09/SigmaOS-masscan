@@ -1,12 +1,11 @@
 # Changelog
 
-All notable changes to `SigmaOS-masscan` are documented in this file.
-
-The format is based on Keep a Changelog, and this project adheres to
-Semantic Versioning for its component contract.
-
-## [Unreleased]
+## Unreleased
 
 ### Added
 
-- Initial SigmaOS component implementation: Fast port scanner — masscan wrapper, rate-limited, banner grab.
+- initial masscan component (2026-12-06, `b780d10`)
+
+### Changed
+
+- tools-sigmaos.sh: replace stub with working interconnect tool (2026-12-08, `08fb9fb`)
