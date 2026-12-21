@@ -3,7 +3,7 @@ name = "sigmaos-masscan"
 version = "0.1.0"
 edition = "2021"
 license = "GPL-3.0-or-later"
-description = "Fast port scanner â masscan wrapper, rate-limited, banner grab."
+description = "Fast port scanner — masscan wrapper, rate-limited, banner grab."
 [[bin]]
 name = "sigmaos-masscan"
 path = "src/main.rs"
