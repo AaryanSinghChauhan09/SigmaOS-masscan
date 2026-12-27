@@ -2,8 +2,8 @@
 
 - **Description:** Fast port scanner — masscan wrapper, rate-limited, banner grab.
 - **Kind:** system_tool
-- **Language:** Rust · **Maturity:** Stable
-- **Implementation:** Rust crate — 1 source file(s), ~50 non-empty LOC + shell tool(s): `sigmaos-masscan`
+- **Language:** shell · **Maturity:** Stable
+- **Implementation:** shell tool(s): `sigmaos-masscan`
 - **Tests:** `tests/` present
 - **Provides:** `networking`
 
@@ -27,10 +27,6 @@ bash -n clean
 ## Quick start
 
 ```sh
-(no build recipe — see AGENTS.md)
-```
-
-```sh
 ./sigmaos-masscan --help
 ```
 
@@ -42,7 +38,8 @@ bash -n clean
 ## Build & Test
 
 ```sh
-(no build recipe — see AGENTS.md)
+bash -n sigmaos-masscan
+./sigmaos-masscan
 ```
 
 ## Agent notes
