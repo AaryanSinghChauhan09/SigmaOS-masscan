@@ -71,7 +71,7 @@ Maintainer: SigmaOS Contributors <sigmaos@users.noreply.github.com>
 Section: utils
 Priority: optional
 Description: Fast port scanner — masscan wrapper, rate-limited
- Fast port scanner — masscan wrapper, rate-limited
+ SigmaOS component: Fast port scanner — masscan wrapper, rate-limited
 CTL
 
 PKG_DESC="$(sed -n 's/^Description: //p' "${STAGE}/DEBIAN/control" | head -1)"
