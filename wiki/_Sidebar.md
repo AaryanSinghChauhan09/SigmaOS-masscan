@@ -1,6 +1,7 @@
 ## SigmaOS-masscan
 
 - [Home](Home.md)
+- [Development-Plan](Development-Plan.md) — SigmaOS-masscan — Development Plan
 - [masscan_Wiki](masscan_Wiki.md) — SigmaOS-masscan Component Wiki
 
 ## Fleet
